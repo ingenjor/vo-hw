@@ -1,8 +1,8 @@
 name: load-test
 
 # Бесплатный 4-vCPU/16GB раннер с Docker: полный прогон ДЗ по ТЗ.
-# Запуск: вкладка Actions -> load-test -> Run workflow.
-# Результат: артефакт logs/ + вывод wrk прямо в логе джоба (можно скриншотить).
+# Запуск: автоматически по push в main, либо вкладка Actions -> load-test -> Run workflow.
+# Результат: все логи публикуются в ci-results/ (читаются анонимно) + артефакт loadtest-logs.
 on:
   workflow_dispatch:
   push:
@@ -21,8 +21,14 @@ jobs:
       - name: Install wrk
         run: sudo apt-get update -qq && sudo apt-get install -y -qq wrk
 
+      - name: Docker environment evidence
+        run: |
+          docker version | tee logs/gh-docker-version.log
+          docker compose version | tee -a logs/gh-docker-version.log
+          nproc | tee logs/gh-nproc.log
+
       - name: Build and start stack (docker compose up)
-        run: docker compose up --build -d
+        run: docker compose up --build -d 2>&1 | tee logs/gh-compose-up.log
 
       - name: Wait for health
         run: |
@@ -56,7 +62,7 @@ jobs:
         if: always()
         run: |
           mkdir -p ci-results
-          cp -f logs/gh-verdict.log logs/gh-functional.log ci-results/ 2>/dev/null || true
+          cp -f logs/gh-*.log ci-results/ 2>/dev/null || true
           git config user.name "vo-hw-ci"
           git config user.email "ci@users.noreply.github.com"
           git add ci-results
