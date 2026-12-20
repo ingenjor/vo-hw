@@ -4,20 +4,23 @@
 Running 1m test @ http://localhost:8080/api/users
   12 threads and 500 connections
   Thread Stats   Avg      Stdev     Max   +/- Stdev
-    Latency     7.65ms    5.82ms  77.99ms   76.84%
-    Req/Sec     5.93k   446.85     9.70k    75.88%
+    Latency    11.03ms    7.74ms  90.15ms   74.63%
+    Req/Sec     4.01k   384.02     9.79k    73.68%
   Latency Distribution
-     50%    6.34ms
-     75%    9.77ms
-     90%   15.18ms
-     99%   28.06ms
-  4246789 requests in 1.00m, 1.38GB read
-Requests/sec:  70746.66
-Transfer/sec:     23.48MB
+     50%    9.53ms
+     75%   14.30ms
+     90%   21.02ms
+     99%   37.31ms
+  2871615 requests in 1.00m, 0.93GB read
+Requests/sec:  47815.95
+Transfer/sec:     15.87MB
 
 == ВЕРДИКТ ПО КРИТЕРИЯМ ТЗ ==
-RPS > 1000:        PASS  (70747 req/s)
-avg latency <10ms: PASS  (7.65 ms)
+RPS > 1000:        PASS  (47816 req/s)
+avg latency <10ms: FAIL  (11.03 ms)
 0 ошибок:          PASS
-Нижняя граница avg по закону Литтла: 500 / 70747 = 7.1 ms
-ИТОГ: 4/4 по критерию 3 — скриншотьте вывод wrk.
+Нижняя граница avg по закону Литтла: 500 / 47816 = 10.5 ms
+ИТОГ: критерий 3 формально не закрыт на этом железе.
+Причина: при 500 соединениях avg < 10 мс требует > 50000 RPS.
+Варианты: (1) машина с более быстрым/большим CPU; (2) VPS 4-8 vCPU
+в облаке на час (десятки рублей); (3) честный отчёт с анализом Литтла.

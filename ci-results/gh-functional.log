@@ -69,12 +69,12 @@ HTTP 200
 
 $ curl -X POST http://localhost:8080/api/integration/backup
 HTTP 201
-{"object":"users-20261220T161412.json","size":296,"users":3}
+{"object":"users-20261220T161821.json","size":296,"users":3}
 
 
 $ curl -X GET http://localhost:8080/api/integration/backups
 HTTP 200
-[{"name":"users-20261220T161412.json","size":296,"last_modified":"2026-12-20T16:14:12.216Z"}]
+[{"name":"users-20261220T161821.json","size":296,"last_modified":"2026-12-20T16:18:21.619Z"}]
 
 
 ===== МЕТРИКИ (фрагмент) =====
@@ -88,7 +88,7 @@ http_in_flight_requests 0
 http_rate_limited_total 0
 http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.0005"} 0
 http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.001"} 0
-http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.0025"} 1
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.0025"} 0
 http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.005"} 1
 http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.01"} 1
 http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.025"} 1

@@ -1,0 +1,4 @@
+NAME                 IMAGE                                                  COMMAND                  SERVICE      CREATED              STATUS                        PORTS
+vo-hw-app-1          go-microservice:latest                                 "userservice"            app          About a minute ago   Up About a minute (healthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+vo-hw-minio-1        docker.io/bitnamilegacy/minio:2025.7.23-debian-12-r5   "/opt/bitnami/script…"   minio        About a minute ago   Up About a minute (healthy)   0.0.0.0:9000-9001->9000-9001/tcp, [::]:9000-9001->9000-9001/tcp
+vo-hw-prometheus-1   prom/prometheus:v2.53.1                                "/bin/prometheus --c…"   prometheus   About a minute ago   Up About a minute             0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp

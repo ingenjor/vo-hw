@@ -1,0 +1,20 @@
+app-1  | 2026/12/20 16:18:21.273800 [MINIO] подключено: endpoint=minio:9000 bucket=users-data ssl=false
+app-1  | 2026/12/20 16:18:21.274275 rate limiter: mode=writes writes=1000 req/s burst=5000 reads=100000 req/s burst=100000
+app-1  | 2026/12/20 16:18:21.274287 запуск HTTP-сервера на :8080 (PID 1)
+app-1  | [NOTIFY] 2026/12/20 16:18:21.493566 отправлено уведомление user_id=4 email=maria@example.com: ваш профиль создан
+app-1  | [AUDIT] 2026/12/20 16:18:21.493591 {"timestamp":"2026-12-20T16:18:21.493465165Z","action":"CREATE","user_id":4,"detail":"email=maria@example.com"}
+app-1  | [AUDIT] 2026/12/20 16:18:21.516235 {"timestamp":"2026-12-20T16:18:21.516164716Z","action":"UPDATE","user_id":4,"detail":"email=maria.new@example.com"}
+app-1  | [NOTIFY] 2026/12/20 16:18:21.516254 отправлено уведомление user_id=4 email=maria.new@example.com: данные профиля обновлены
+app-1  | [AUDIT] 2026/12/20 16:18:21.527147 {"timestamp":"2026-12-20T16:18:21.527107164Z","action":"DELETE","user_id":4,"detail":"email=maria.new@example.com"}
+app-1  | [NOTIFY] 2026/12/20 16:18:21.527164 отправлено уведомление user_id=4 email=maria.new@example.com: ваш профиль удалён
+app-1  | [ERROR] 2026/12/20 16:18:21.545860 op=decode err=invalid character 'b' looking for beginning of object key string context=POST /api/users
+app-1  | [ERROR] 2026/12/20 16:18:21.556798 op=validate err=email: некорректный формат email context=POST /api/users
+app-1  | [AUDIT] 2026/12/20 16:18:21.620987 {"timestamp":"2026-12-20T16:18:21.620877713Z","action":"BACKUP","user_id":0,"detail":"object=users-20261220T161821.json"}
+app-1  | [NOTIFY] 2026/12/20 16:19:25.639726 отправлено уведомление user_id=5 email=load-0-3@example.com: ваш профиль создан
+app-1  | [NOTIFY] 2026/12/20 16:19:25.640875 отправлено уведомление user_id=7 email=load-0-8@example.com: ваш профиль создан
+app-1  | [NOTIFY] 2026/12/20 16:19:25.640939 отправлено уведомление user_id=8 email=load-0-6@example.com: ваш профиль создан
+app-1  | [NOTIFY] 2026/12/20 16:19:25.640955 отправлено уведомление user_id=9 email=load-0-7@example.com: ваш профиль создан
+app-1  | [NOTIFY] 2026/12/20 16:19:25.640970 отправлено уведомление user_id=10 email=load-0-1@example.com: ваш профиль создан
+app-1  | [NOTIFY] 2026/12/20 16:19:25.640984 отправлено уведомление user_id=11 email=load-0-14@example.com: ваш профиль создан
+app-1  | [NOTIFY] 2026/12/20 16:19:25.640998 отправлено уведомление user_id=12 email=load-0-2@example.com: ваш профиль создан
+app-1  | [NOTIFY] 2026/12/20 16:19:25.641041 отправлено уведомление user_id=13 email=load-0-9@example.com: ваш профиль создан

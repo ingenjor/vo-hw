@@ -1,0 +1,10 @@
+IMAGE                                               ID             DISK USAGE   CONTENT SIZE   EXTRA
+bitnamilegacy/minio:2025.7.23-debian-12-r5          6dabb4a2088c        399MB         99.4MB   U    
+ghcr.io/dependabot/dependabot-updater-core:latest   0bbe542de11c       1.26GB          335MB        
+ghcr.io/github/gh-aw-firewall/agent:latest          c308ffd19ffe       1.56GB          394MB        
+ghcr.io/github/gh-aw-firewall/api-proxy:latest      e42eb1a59baa        535MB          129MB        
+ghcr.io/github/gh-aw-firewall/squid:latest          51d54d366103       77.5MB         22.5MB        
+ghcr.io/github/gh-aw-mcpg:latest                    a8e95addd6ee        271MB         81.6MB        
+ghcr.io/github/github-mcp-server:latest             f8ee4dedc7d5         73MB         17.9MB        
+go-microservice:latest                              05a858193950       32.9MB         9.48MB   U    
+prom/prometheus:v2.53.1                             f20d3127bf28        380MB          107MB   U    
