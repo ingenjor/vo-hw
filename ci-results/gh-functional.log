@@ -1,0 +1,101 @@
+===== HEALTH & LIST =====
+$ curl -X GET http://localhost:8080/healthz
+HTTP 200
+{"status":"ok","users":3,"minio":true}
+
+$ curl -X GET http://localhost:8080/api/users
+HTTP 200
+[{"id":1,"name":"Анна Иванова","email":"anna.ivanova@example.com"},{"id":2,"name":"Борис Петров","email":"boris.petrov@example.com"},{"id":3,"name":"Clara Schmidt","email":"clara.schmidt@example.com"}]
+
+
+===== CRUD: CREATE -> GET -> UPDATE -> DELETE =====
+$ curl -X POST http://localhost:8080/api/users -d '{"name":"Мария Смирнова","email":"maria@example.com"}'
+HTTP 201
+{"id":4,"name":"Мария Смирнова","email":"maria@example.com"}
+
+
+$ curl -X GET http://localhost:8080/api/users/4
+HTTP 200
+{"id":4,"name":"Мария Смирнова","email":"maria@example.com"}
+
+
+$ curl -X PUT http://localhost:8080/api/users/4 -d '{"name":"Мария Смирнова-Иванова","email":"maria.new@example.com"}'
+HTTP 200
+{"id":4,"name":"Мария Смирнова-Иванова","email":"maria.new@example.com"}
+
+
+$ curl -X DELETE http://localhost:8080/api/users/4
+HTTP 204
+
+$ curl -X GET http://localhost:8080/api/users/4
+HTTP 404
+{"error":"пользователь не найден"}
+
+
+===== НЕГАТИВНЫЕ КЕЙСЫ (валидация и ошибки) =====
+$ curl -X POST http://localhost:8080/api/users -d '{broken json'
+HTTP 400
+{"error":"invalid character 'b' looking for beginning of object key string"}
+
+
+$ curl -X POST http://localhost:8080/api/users -d '{"name":"Bad Email","email":"not-an-email"}'
+HTTP 400
+{"error":"email: некорректный формат email"}
+
+
+$ curl -X POST http://localhost:8080/api/users -d '{"name":"Dup","email":"anna.ivanova@example.com"}'
+HTTP 409
+{"error":"email уже занят другим пользователем"}
+
+
+$ curl -X GET http://localhost:8080/api/users/abc
+HTTP 400
+{"error":"id должен быть положительным целым числом"}
+
+
+$ curl -X GET http://localhost:8080/api/users/99999
+HTTP 404
+{"error":"пользователь не найден"}
+
+
+$ curl -X PATCH http://localhost:8080/api/users
+HTTP 405
+
+===== ИНТЕГРАЦИЯ С S3 (MinIO) =====
+$ curl -X GET http://localhost:8080/api/integration/status
+HTTP 200
+{"bucket":"users-data","enabled":true,"endpoint":"minio:9000"}
+
+
+$ curl -X POST http://localhost:8080/api/integration/backup
+HTTP 201
+{"object":"users-20261220T161412.json","size":296,"users":3}
+
+
+$ curl -X GET http://localhost:8080/api/integration/backups
+HTTP 200
+[{"name":"users-20261220T161412.json","size":296,"last_modified":"2026-12-20T16:14:12.216Z"}]
+
+
+===== МЕТРИКИ (фрагмент) =====
+$ curl -s http://localhost:8080/metrics | grep -E '^http_'
+http_errors_total{endpoint="/api/users",method="PATCH",status="405"} 1
+http_errors_total{endpoint="/api/users",method="POST",status="400"} 2
+http_errors_total{endpoint="/api/users",method="POST",status="409"} 1
+http_errors_total{endpoint="/api/users/{id}",method="GET",status="400"} 1
+http_errors_total{endpoint="/api/users/{id}",method="GET",status="404"} 2
+http_in_flight_requests 0
+http_rate_limited_total 0
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.0005"} 0
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.001"} 0
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.0025"} 1
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.005"} 1
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.01"} 1
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.025"} 1
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.05"} 1
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.1"} 1
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.25"} 1
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="0.5"} 1
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="1"} 1
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="2.5"} 1
+http_request_duration_seconds_bucket{endpoint="/api/integration/backup",method="POST",le="+Inf"} 1

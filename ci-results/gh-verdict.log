@@ -1,0 +1,23 @@
+== Ядер: 4 ==
+== Тюнинг: сервису GOMAXPROCS=2 и ядра 0-1, wrk — ядра 2-3 ==
+== wrk -t12 -c500 -d60s --latency ==
+Running 1m test @ http://localhost:8080/api/users
+  12 threads and 500 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency     7.65ms    5.82ms  77.99ms   76.84%
+    Req/Sec     5.93k   446.85     9.70k    75.88%
+  Latency Distribution
+     50%    6.34ms
+     75%    9.77ms
+     90%   15.18ms
+     99%   28.06ms
+  4246789 requests in 1.00m, 1.38GB read
+Requests/sec:  70746.66
+Transfer/sec:     23.48MB
+
+== ВЕРДИКТ ПО КРИТЕРИЯМ ТЗ ==
+RPS > 1000:        PASS  (70747 req/s)
+avg latency <10ms: PASS  (7.65 ms)
+0 ошибок:          PASS
+Нижняя граница avg по закону Литтла: 500 / 70747 = 7.1 ms
+ИТОГ: 4/4 по критерию 3 — скриншотьте вывод wrk.
