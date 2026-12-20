@@ -1,0 +1,7 @@
+.git
+logs
+*.log
+tools
+scripts
+README.md
+report*

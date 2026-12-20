@@ -1,0 +1,71 @@
+name: load-test
+
+# Бесплатный 4-vCPU/16GB раннер с Docker: полный прогон ДЗ по ТЗ.
+# Запуск: вкладка Actions -> load-test -> Run workflow.
+# Результат: артефакт logs/ + вывод wrk прямо в логе джоба (можно скриншотить).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  wrk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install wrk
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq wrk
+
+      - name: Build and start stack (docker compose up)
+        run: docker compose up --build -d
+
+      - name: Wait for health
+        run: |
+          for i in $(seq 1 90); do
+            curl -sf http://localhost:8080/healthz && break || sleep 2
+          done
+          curl -s http://localhost:8080/healthz; echo
+
+      - name: Functional checks (CRUD + MinIO integration)
+        run: ./scripts/api-demo.sh | tee logs/gh-functional.log
+
+      - name: Load test per TZ (-t12 -c500 -d60s) + verdict
+        run: ./scripts/loadtest-verdict.sh 2>&1 | tee logs/gh-verdict.log
+
+      - name: Metrics snapshot
+        run: |
+          curl -s http://localhost:8080/metrics \
+            | grep -E '^(http_requests_total|http_errors_total|http_rate_limited_total|go_goroutines|process_resident_memory_bytes)' \
+            | tee logs/gh-metrics.log
+
+      - name: Rate limiter demo (POST flood, expect 429)
+        run: wrk -t4 -c100 -d10s -s scripts/post.lua http://localhost:8080/api/users | tee logs/gh-wrk-post.log
+
+      - name: Container evidence
+        run: |
+          docker compose ps | tee logs/gh-compose-ps.log
+          docker compose logs app 2>&1 | head -20 | tee logs/gh-app-start.log
+          docker images | tee logs/gh-images.log
+
+      - name: Publish results into repo (readable anonymously, no token needed)
+        if: always()
+        run: |
+          mkdir -p ci-results
+          cp -f logs/gh-verdict.log logs/gh-functional.log ci-results/ 2>/dev/null || true
+          git config user.name "vo-hw-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add ci-results
+          git commit -m "ci: load test results [skip ci]" || echo "nothing to commit"
+          git push || echo "results push failed"
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: loadtest-logs
+          path: logs/

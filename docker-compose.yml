@@ -1,0 +1,71 @@
+# Полный стенд: микросервис + MinIO (S3) + Prometheus.
+#
+# Запуск:  docker compose up --build -d
+# API:     http://localhost:8080/api/users
+# Метрики: http://localhost:8080/metrics
+# MinIO:   http://localhost:9000 (console :9001, minioadmin/minioadmin)
+# Prometheus: http://localhost:9090
+#
+# ВАЖНО про MinIO: вендор прекратил публикацию community-бинарников (dl.min.io
+# отдаёт 410) и образов minio/minio на Docker Hub/Quay. Поэтому здесь используется
+# замороженный community-образ bitnamilegacy/minio (тег проверен; внутри —
+# настоящий MinIO). Альтернатива без сторонних образов — сборка из исходников:
+# раскомментируйте блок build у сервиса minio (Dockerfile.minio), замените
+# volume на minio-data:/data и уберите внешний healthcheck (он встроен в образ).
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: go-microservice:latest
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      MINIO_ENDPOINT: "minio:9000"
+      MINIO_ACCESS_KEY: "minioadmin"
+      MINIO_SECRET_KEY: "minioadmin"
+      MINIO_BUCKET: "users-data"
+      MINIO_USE_SSL: "false"
+      RATE_LIMIT_MODE: "writes"   # writes | global | off (см. README)
+      RATE_LIMIT_RPS: "1000"
+      RATE_LIMIT_BURST: "5000"
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: unless-stopped
+
+  minio:
+    image: docker.io/bitnamilegacy/minio:2025.7.23-debian-12-r5
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile.minio
+    environment:
+      MINIO_ROOT_USER: "minioadmin"
+      MINIO_ROOT_PASSWORD: "minioadmin"
+      MINIO_DEFAULT_BUCKETS: "users-data"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/bitnami/minio/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.1
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  minio-data:

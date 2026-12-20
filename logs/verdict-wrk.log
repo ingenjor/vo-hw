@@ -1,0 +1,13 @@
+Running 1m test @ http://localhost:8080/api/users
+  12 threads and 500 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency    22.05ms   20.29ms 268.20ms   79.37%
+    Req/Sec     2.33k   390.82    12.79k    79.80%
+  Latency Distribution
+     50%   10.67ms
+     75%   38.39ms
+     90%   57.90ms
+     99%   67.78ms
+  1672504 requests in 1.00m, 555.07MB read
+Requests/sec:  27832.95
+Transfer/sec:      9.24MB

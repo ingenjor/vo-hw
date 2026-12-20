@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1
+# Сборка MinIO из исходников.
+#
+# Почему не готовый образ: MinIO прекратил публикацию community-бинарников
+# (dl.min.io отдаёт 410) и образов minio/minio на Docker Hub / Quay.
+# Поэтому фиксируем релизный тег и собираем сервер сами.
+#
+# ВНИМАНИЕ: сборка MinIO требовательна к памяти (рекомендуется >= 4 GiB RAM
+# для docker build). Если ресурсов мало, используйте лёгкий dev-мок:
+#   go run ./tools/s3mock   (S3-совместимый, :9100)
+FROM golang:1.24-alpine AS build
+RUN apk add --no-cache git
+ARG MINIO_TAG=RELEASE.2025-04-22T22-12-26Z
+RUN git clone --depth 1 --branch ${MINIO_TAG} https://github.com/minio/minio /src
+WORKDIR /src
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/minio .
+
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates wget \
+    && adduser -D -u 10002 miniouser \
+    && mkdir -p /data && chown miniouser:miniouser /data
+COPY --from=build /out/minio /usr/local/bin/minio
+USER miniouser
+EXPOSE 9000 9001
+VOLUME /data
+HEALTHCHECK --interval=5s --timeout=5s --start-period=10s --retries=12 \
+    CMD wget -qO- http://127.0.0.1:9000/minio/health/live >/dev/null || exit 1
+ENTRYPOINT ["minio"]
+CMD ["server", "/data", "--console-address", ":9001"]
